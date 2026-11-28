@@ -1,92 +1,32 @@
-# Revenue Opportunity #3: Split Stack Architecture (Azure Applications Integrated with OCI Services)
+# 3. Split-stack applications with Oracle Database on OCI
 
-## Storyboard
+A team wants to modernize its customer-facing application on Azure while retaining Oracle Database on OCI. A request from Azure App Service or an AKS workload crosses the Interconnect to the database. Both tiers therefore participate in the performance the user experiences.
 
-A global enterprise has its customer-facing or business-critical applications running on Microsoft Azure (using services such as Azure App Service, AKS, or Virtual Machines). These applications require robust, high-performance, and highly available Oracle database services provisioned on Oracle Cloud Infrastructure (OCI). The application tier on Azure connects directly to the database tier on OCI over a secure, dedicated, low-latency Interconnect (Azure ExpressRoute + OCI FastConnect). This "split stack" architecture leverages best-in-class Azure application development and user experience, while benefiting from Oracle's database technologies on OCI.
+![Start at App Service or the AKS cluster on the right. Follow the Azure gateway and private connection to the OCI routing gateway and the Autonomous Transaction Processing database on the left.](assets/slides/slide-50.png)
 
-## Typical Use Cases
-- Modern web or mobile apps on Azure, with Oracle DB backend on OCI
-- Large-scale business applications or custom middleware requiring Oracle DB features not available natively on Azure
-- Seamless lift-and-shift or modernization projects where applications migrate to Azure, but databases remain (or are upgraded) on OCI
+*Slide 50 · Start at App Service or the AKS cluster on the right. Follow the Azure gateway and private connection to the OCI routing gateway and the Autonomous Transaction Processing database on the left.*
 
-## Key Business Outcomes
-- Best of both clouds: Azure for application innovation, OCI for database performance & compliance
-- Consistent low-latency connectivity (ExpressRoute + FastConnect)
-- Simplified migration path for enterprise apps
-- Increased network, database, and managed service consumption
-- Proven performance improvements of 3–4x in similar split-stack deployments
+## Operating the design
 
----
+The diagram shows two possible application runtimes. The bill prices App Service and an autoscaling Autonomous Database. The partner validates application-to-database performance before cutover and coordinates releases across both tiers afterward.
 
-## Azure & OCI Components
+## Worked bill of materials
 
-- **Azure:**
-  - Azure App Service or AKS (Kubernetes Service) or Virtual Machines
-  - Azure Virtual Network
-  - ExpressRoute Circuit (Standard or Premium)
-  - Virtual Network Gateway
+Slide 49 uses the webinar’s February 2026 production assumptions. The amounts are illustrative USD figures and exclude migration, initial setup, development and testing. The partner line covers recurring operations.
 
-- **OCI:**
-  - Autonomous Database or Exadata DB System
-  - FastConnect Circuit
-  - Virtual Cloud Network (VCN)
-  - Dynamic Routing Gateway (DRG)
+| Service | Paid to | Configuration in the bill | Qty | Monthly USD | Annual USD |
+| --- | --- | --- | --- | --- | --- |
+| Azure App Service | Azure | P3v3 | 1 | $618 | $7,416 |
+| ExpressRoute Circuit | Azure | Standard Circuit | 2 | $2,000 | $24,000 |
+| Virtual Network Gateway | Azure | ErGw3AZ | 1 | $276 | $3,312 |
+| FastConnect Circuit | OCI | FastConnect Port | 2 | $632.40 | $7,588.80 |
+| Autonomous Database | OCI | 8 peak/3 base ECPU, 1TB + 3TB backup, autoscaling enabled | 1 | $1,130.77 | $13,569.24 |
+| Data Transfer (Egress) | Azure/OCI | Outbound Data Transfer | - | $80 | $960 |
+| Managed Integration Service | Partner | Integration Service | - | $300 | $3,600 |
+| Total |  |  |  | $5,037.17 | $60,446.04 |
 
----
+**Reading the source.** The provider summary on slide 52 labels the OCI services differently. The architecture and itemized bill on slides 47–50 identify Autonomous Database and FastConnect for this workload.
 
-## SKU List, Usage Assumptions & Pricing (per month)
+Source slides in *Oracle – Azure Interconnect Reference Architectures & BoM* include the scenario introduction (20), the walkthrough (46–47), sizing and bill (48–49), architecture (50) and partner/customer value (51–52).
 
-| Component                    | SKU/Service Name           | Usage Assumption          | Monthly Price (Estimate) |
-|------------------------------|----------------------------|--------------------------|--------------------------|
-| Azure App Service            | P3v3 (Premium V3, 8 cores) | 1 instance, 730 hours    | $618                     |
-| ExpressRoute (Standard)      | Standard Circuit           | 1 Gbps, 2 circuits for HA| $1,000                   |
-| Virtual Network Gateway      | ErGw3AZ                    | 1 per region             | $276                     |
-| FastConnect                  | FastConnect Direct         | 1 Gbps, 2 connections    | $316.20                  |
-| Autonomous Database          | 8 peak/3 base ECPU, 1TB + 3TB backup, autoscaling enabled | 730 hours                | $1,130.77                |
-| Data Transfer (Egress)       | Azure & OCI                | 5TB/month bi-directional | $80 (Azure side)         |
-| Managed Integration Service  | Partner                    | Monitoring/support       | $300                     |
-
----
-
-## BOM Table
-
-| Service                     | Paid to    | SKU/Service Name        | Qty   | Monthly Price (USD) | Annual Price (USD) | Notes                    |
-|-----------------------------|------------|-------------------------|-------|---------------------|---------------------|--------------------------|
-| Azure App Service           | Azure      | P3v3                    | 1     | $618                | $7,416              | Microsoft Azure          |
-| ExpressRoute Circuit        | Azure      | Standard Circuit        | 2     | $2,000              | $24,000             | Microsoft Azure          |
-| Virtual Network Gateway     | Azure      | ErGw3AZ                 | 1     | $276                | $3,312              | Microsoft Azure          |
-| FastConnect Circuit         | OCI        | FastConnect Port        | 2     | $632.40             | $7,588.80           | Oracle Cloud Infrastructure |
-| Autonomous Database         | OCI        | 8 peak/3 base ECPU, 1TB + 3TB backup, autoscaling enabled | 1     | $1,130.77           | $13,569.24           | Oracle Cloud Infrastructure |
-| Data Transfer (Egress)      | Azure/OCI  | Outbound Data Transfer  | -     | $80                 | $960                | Example, see note        |
-| Managed Integration Service | Partner    | Integration Service     | -     | $300                | $3,600              | Paid to Partner          |
-| **Total**                   |            |                         |       | **$5,037.17**       | **$60,446.04**      |                          |
-
-*Data Transfer/Egress: Outbound data transfer is billed by the originating cloud provider. Example shown; actual costs depend on usage and direction.*
-
----
-
-## Value Proposition
-
-### For the Partner
-- Recurring revenue from managed integration/monitoring services
-- Consulting/professional services for architecture, migration, and modernization
-- Ongoing support for multi-cloud operations
-
-### For the Customer
-- Enterprise-class, low-latency, highly available integration between Azure applications and OCI databases
-- No compromise on app development speed or DB feature set
-- Future-proofed for further cloud adoption, migration, or hybrid extensions
-
----
-
-## Who Gets Paid for What?
-
-| Institution         | Example Services Paid For                    | Sample Total (Monthly USD) |
-|---------------------|----------------------------------------------|----------------------------|
-| Azure               | App Service, ExpressRoute, Gateway, Data Transfer | $2,974           |
-| OCI                 | FastConnect, Autonomous DB, Data Transfer         | $1,763.17        |
-| Partner             | Managed Integration/Support Service               | $300             |
-
-**Total: $5,037.17**
-
-*Sample totals above are for illustration and will vary based on configuration, usage, and data transfer volume.*
+[Back to the six scenarios](README.md)
